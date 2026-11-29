@@ -675,12 +675,21 @@ export default function LandingPage() {
             <Award className="w-4 h-4 text-[#C59B27]" />
             <span>Al-Bayan — Full-Stack Qur&apos;an Reader &amp; Study Workspace</span>
           </div>
-          <Link
-            href="/read"
-            className="text-sm font-medium text-[#C59B27] hover:text-white inline-flex items-center gap-1 transition-colors"
-          >
-            Launch Reader <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              data-cc="show-preferencesModal"
+              className="text-sm text-white/70 hover:text-white transition-colors cursor-pointer"
+            >
+              Cookie Settings
+            </button>
+            <Link
+              href="/read"
+              className="text-sm font-medium text-[#C59B27] hover:text-white inline-flex items-center gap-1 transition-colors"
+            >
+              Launch Reader <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

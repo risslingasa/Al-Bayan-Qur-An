@@ -10,3 +10,33 @@
   font-family: var(--font-amiri), "Amiri", "Traditional Arabic", serif;
   line-height: 2.2;
 }
+
+/* Al-Bayan theme for orestbida/cookieconsent */
+#cc-main {
+  --cc-font-family: var(--font-geist-sans), system-ui, sans-serif;
+  --cc-bg: #ffffff;
+  --cc-primary-color: #1c1917;
+  --cc-secondary-color: #57534e;
+  --cc-btn-primary-bg: #0f5132;
+  --cc-btn-primary-color: #ffffff;
+  --cc-btn-primary-border-color: #0f5132;
+  --cc-btn-primary-hover-bg: #0c4128;
+  --cc-btn-primary-hover-color: #ffffff;
+  --cc-btn-primary-hover-border-color: #0c4128;
+  --cc-btn-secondary-bg: #faf7f2;
+  --cc-btn-secondary-color: #1c1917;
+  --cc-btn-secondary-border-color: #e8e1d5;
+  --cc-btn-secondary-hover-bg: #f1ebe0;
+  --cc-btn-secondary-hover-color: #0f5132;
+  --cc-btn-secondary-hover-border-color: #0f5132;
+  --cc-toggle-on-bg: #0f5132;
+  --cc-toggle-off-bg: #d6d0c4;
+  --cc-toggle-readonly-bg: #0f5132;
+  --cc-cookie-category-block-bg: #faf7f2;
+  --cc-cookie-category-block-border: #e8e1d5;
+  --cc-cookie-category-block-hover-bg: #f4efe6;
+  --cc-cookie-category-block-hover-border: #d6cbb8;
+  --cc-separator-border-color: #e8e1d5;
+  --cc-modal-border-radius: 1rem;
+  --cc-btn-border-radius: 0.75rem;
+}
