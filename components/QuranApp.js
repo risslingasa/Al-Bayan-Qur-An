@@ -32,9 +32,17 @@ const RECITERS = [
   { id: "Ghamadi_40kbps", name: "Saad Al-Ghamdi" },
   { id: "MaherAlMuaiqly128kbps", name: "Maher Al-Muaiqly" },
   { id: "Yasser_Ad-Dussary_128kbps", name: "Yasser Al-Dosari" },
+  { id: "Nasser_Alqatami_128kbps", name: "Nasser Al-Qatami" },
+  { id: "Muhammad_Jibreel_128kbps", name: "Muhammad Jibreel" },
+  { id: "Hani_Rifai_192kbps", name: "Hani Ar-Rifai" },
+  { id: "Ali_Jaber_64kbps", name: "Ali Jaber" },
+  { id: "Salaah_AbdulRahman_Bukhatir_128kbps", name: "Salah Bukhatir" },
   { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary" },
   { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi" },
   { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)" },
+  { id: "salim-bahanan", name: "Salim Bahanan (Custom MP3)", custom: true },
+  { id: "muzammil-hasballah", name: "Muzammil Hasballah (Custom MP3)", custom: true },
+  { id: "hamid-malikzay", name: "Hamid Malikzay (Custom MP3)", custom: true },
 ];
 
 const THEME_STYLES = {
@@ -112,6 +120,7 @@ export default function QuranApp() {
   const [playbackRate, setPlaybackRate] = useState(1);
   const [readGuide, setReadGuide] = useState(true);
   const [audioProgress, setAudioProgress] = useState(0);
+  const [audioError, setAudioError] = useState("");
 
   const ayahRefs = useRef({});
   const t = THEME_STYLES[theme];
@@ -145,6 +154,7 @@ export default function QuranApp() {
       setLoadingSurah(true);
       setPlayingAyahNumber(null);
       setIsPlaying(false);
+      setAudioError("");
       if (audioRef.current) {
         audioRef.current.pause();
       }
@@ -195,6 +205,12 @@ export default function QuranApp() {
   // Reload audio URLs when reciter changes
   const handleReciterChange = async (newReciter) => {
     setReciter(newReciter);
+    setAudioError("");
+    setIsPlaying(false);
+    setPlayingAyahNumber(null);
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
     if (currentSurah) {
       const res = await fetch(`/api/surahs/${currentSurah.number}?reciter=${newReciter}`);
       const data = await res.json();
@@ -239,6 +255,7 @@ export default function QuranApp() {
         setPlayingAyahNumber(ayahNumber);
         setAudioProgress(0);
       }
+      setAudioError("");
       audioRef.current.playbackRate = playbackRate;
       audioRef.current.play().catch(() => {});
       setIsPlaying(true);
@@ -267,6 +284,7 @@ export default function QuranApp() {
       }
 
       pendingSeekRatioRef.current = ratio;
+      setAudioError("");
       el.src = ayah.audio_url;
       setPlayingAyahNumber(ayahNumber);
       setAudioProgress(ratio);
@@ -384,6 +402,17 @@ export default function QuranApp() {
     );
   });
 
+  const handleAudioError = () => {
+    setIsPlaying(false);
+    const activeReciter = RECITERS.find((r) => r.id === reciter);
+    if (activeReciter?.custom && currentSurah) {
+      const s = String(currentSurah.number).padStart(3, "0");
+      setAudioError(`Add public/audio/${reciter}/${s}.mp3 to play ${activeReciter.name}`);
+    } else {
+      setAudioError("Audio failed to load. Try another reciter.");
+    }
+  };
+
   return (
     <div className={`min-h-screen flex flex-col overflow-x-hidden transition-colors duration-200 ${t.page}`}>
       <audio
@@ -391,6 +420,7 @@ export default function QuranApp() {
         onLoadedMetadata={handleLoadedMetadata}
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleAudioEnded}
+        onError={handleAudioError}
       />
 
       {/* Top Header */}
@@ -1070,8 +1100,8 @@ export default function QuranApp() {
                   {currentSurah.name_english}{" "}
                   {playingAyahNumber ? `• Ayah ${playingAyahNumber}` : ""}
                 </div>
-                <div className={`text-[11px] sm:text-xs truncate ${t.muted}`}>
-                  {RECITERS.find((r) => r.id === reciter)?.name}
+                <div className={`text-[11px] sm:text-xs truncate ${audioError ? "text-amber-600 dark:text-amber-400 font-medium" : t.muted}`}>
+                  {audioError || RECITERS.find((r) => r.id === reciter)?.name}
                 </div>
               </div>
             </div>

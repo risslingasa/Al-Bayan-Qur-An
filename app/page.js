@@ -62,7 +62,7 @@ const FEATURES = [
 const STATS = [
   { value: "114", label: "Surahs", suffix: "" },
   { value: "6,236", label: "Ayahs", suffix: "" },
-  { value: "8", label: "Reciters", suffix: "+" },
+  { value: "16", label: "Reciters", suffix: "" },
   { value: "4", label: "Languages", suffix: "" },
 ];
 
