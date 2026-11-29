@@ -40,8 +40,8 @@ const RECITERS = [
   { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary" },
   { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi" },
   { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)" },
-  { id: "salim-bahanan", name: "Salim Bahanan (Custom MP3)", custom: true },
-  { id: "muzammil-hasballah", name: "Muzammil Hasballah (Custom MP3)", custom: true },
+  { id: "salim-bahanan", name: "Salim Bahanan (21 Surahs)", custom: true },
+  { id: "muzammil-hasballah", name: "Muzammil Hasballah (43 Surahs)", custom: true },
   { id: "hamid-malikzay", name: "Hamid Malikzay (Custom MP3)", custom: true },
 ];
 
@@ -407,7 +407,7 @@ export default function QuranApp() {
     const activeReciter = RECITERS.find((r) => r.id === reciter);
     if (activeReciter?.custom && currentSurah) {
       const s = String(currentSurah.number).padStart(3, "0");
-      setAudioError(`Add public/audio/${reciter}/${s}.mp3 to play ${activeReciter.name}`);
+      setAudioError(`Surah ${currentSurah.number} not in archive — add public/audio/${reciter}/${s}.mp3`);
     } else {
       setAudioError("Audio failed to load. Try another reciter.");
     }
