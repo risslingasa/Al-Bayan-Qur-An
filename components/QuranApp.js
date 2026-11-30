@@ -21,7 +21,6 @@ import {
   X,
   CheckCircle2,
   Award,
-  SlidersHorizontal,
   ArrowRight,
   Trash2,
 } from "lucide-react";
@@ -97,7 +96,6 @@ export default function QuranApp() {
   // Reader settings
   const [arabicSize, setArabicSize] = useState(32);
   const [translationLang, setTranslationLang] = useState("en_tl"); // en_tl | tagalog | english | en_id | indonesian | off
-  const [showSettings, setShowSettings] = useState(false);
   const [reciter, setReciter] = useState("Alafasy_128kbps");
 
   // Search state
@@ -504,107 +502,93 @@ export default function QuranApp() {
                 <Moon className="w-3.5 h-3.5" />
               </button>
             </div>
-
-            <button
-              onClick={() => setShowSettings((v) => !v)}
-              className={`p-2 rounded-lg border ${t.surfaceAlt}`}
-              title="Reader settings"
-              aria-label="Reader settings"
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-            </button>
           </div>
         </div>
 
         {/* Settings Bar */}
-        {showSettings && (
-          <div className={`border-t px-3 sm:px-4 py-3 ${t.surfaceAlt}`}>
-            <div className="max-w-7xl mx-auto grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 sm:gap-6 text-sm">
-              {/* Mobile-only Theme + Resume row */}
-              <div className="flex sm:hidden items-center justify-between gap-2 pb-2 border-b border-current/10">
-                <div className={`flex items-center p-1 rounded-lg border ${t.surface}`}>
-                  <button
-                    onClick={() => setTheme("light")}
-                    className={`px-2.5 py-1 rounded-md text-xs flex items-center gap-1 ${theme === "light" ? "bg-emerald-700 text-white" : t.muted}`}
-                  >
-                    <Sun className="w-3.5 h-3.5" /> Light
-                  </button>
-                  <button
-                    onClick={() => setTheme("sepia")}
-                    className={`px-2.5 py-1 rounded-md text-xs flex items-center gap-1 ${theme === "sepia" ? "bg-emerald-700 text-white" : t.muted}`}
-                  >
-                    <Coffee className="w-3.5 h-3.5" /> Sepia
-                  </button>
-                  <button
-                    onClick={() => setTheme("dark")}
-                    className={`px-2.5 py-1 rounded-md text-xs flex items-center gap-1 ${theme === "dark" ? "bg-emerald-700 text-white" : t.muted}`}
-                  >
-                    <Moon className="w-3.5 h-3.5" /> Dark
-                  </button>
-                </div>
-
-                {progress && (
-                  <button
-                    onClick={() => {
-                      loadSurah(progress.surah_number, progress.ayah_number);
-                      setShowSettings(false);
-                    }}
-                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium ${t.accentSoft}`}
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>{progress.surah_number}:{progress.ayah_number}</span>
-                  </button>
-                )}
+        <div className={`border-t px-3 sm:px-4 py-2.5 sm:py-3 ${t.surfaceAlt}`}>
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5 sm:gap-6 text-sm">
+            {/* Mobile-only Theme + Resume row */}
+            <div className="w-full flex sm:hidden items-center justify-center gap-2 pb-2 border-b border-current/10">
+              <div className={`flex items-center p-1 rounded-lg border ${t.surface}`}>
+                <button
+                  onClick={() => setTheme("light")}
+                  className={`px-2.5 py-1 rounded-md text-xs flex items-center gap-1 ${theme === "light" ? "bg-emerald-700 text-white" : t.muted}`}
+                >
+                  <Sun className="w-3.5 h-3.5" /> Light
+                </button>
+                <button
+                  onClick={() => setTheme("sepia")}
+                  className={`px-2.5 py-1 rounded-md text-xs flex items-center gap-1 ${theme === "sepia" ? "bg-emerald-700 text-white" : t.muted}`}
+                >
+                  <Coffee className="w-3.5 h-3.5" /> Sepia
+                </button>
+                <button
+                  onClick={() => setTheme("dark")}
+                  className={`px-2.5 py-1 rounded-md text-xs flex items-center gap-1 ${theme === "dark" ? "bg-emerald-700 text-white" : t.muted}`}
+                >
+                  <Moon className="w-3.5 h-3.5" /> Dark
+                </button>
               </div>
 
-              <label className="flex items-center justify-between sm:justify-start gap-2.5">
-                <span className={t.muted}>Arabic Size:</span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="range"
-                    min={22}
-                    max={48}
-                    value={arabicSize}
-                    onChange={(e) => setArabicSize(Number(e.target.value))}
-                    className="accent-emerald-700 w-28 sm:w-auto"
-                  />
-                  <span className="font-mono text-xs w-9 text-right">{arabicSize}px</span>
-                </div>
-              </label>
-
-              <label className="flex items-center justify-between sm:justify-start gap-2">
-                <span className={t.muted}>Translation:</span>
-                <select
-                  value={translationLang}
-                  onChange={(e) => setTranslationLang(e.target.value)}
-                  className={`px-2.5 py-1.5 rounded-lg border text-xs flex-1 sm:flex-initial max-w-[200px] ${t.surface}`}
+              {progress && (
+                <button
+                  onClick={() => loadSurah(progress.surah_number, progress.ayah_number)}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium ${t.accentSoft}`}
                 >
-                  <option value="en_tl">English &amp; Tagalog</option>
-                  <option value="tagalog">Tagalog</option>
-                  <option value="english">English (Sahih)</option>
-                  <option value="en_id">English &amp; Indonesian</option>
-                  <option value="indonesian">Indonesian (Kemenag)</option>
-                  <option value="off">Hidden</option>
-                </select>
-              </label>
-
-              <label className="flex items-center justify-between sm:justify-start gap-2">
-                <span className={t.muted}>Reciter:</span>
-                <select
-                  value={reciter}
-                  onChange={(e) => handleReciterChange(e.target.value)}
-                  className={`px-2.5 py-1.5 rounded-lg border text-xs flex-1 sm:flex-initial max-w-[210px] ${t.surface}`}
-                >
-                  {RECITERS.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>{progress.surah_number}:{progress.ayah_number}</span>
+                </button>
+              )}
             </div>
+
+            <label className="flex items-center justify-center gap-2.5">
+              <span className={t.muted}>Arabic Size:</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min={22}
+                  max={48}
+                  value={arabicSize}
+                  onChange={(e) => setArabicSize(Number(e.target.value))}
+                  className="accent-emerald-700 w-28 sm:w-auto"
+                />
+                <span className="font-mono text-xs w-9 text-right">{arabicSize}px</span>
+              </div>
+            </label>
+
+            <label className="flex items-center justify-center gap-2">
+              <span className={t.muted}>Translation:</span>
+              <select
+                value={translationLang}
+                onChange={(e) => setTranslationLang(e.target.value)}
+                className={`px-2.5 py-1.5 rounded-lg border text-xs max-w-[200px] ${t.surface}`}
+              >
+                <option value="en_tl">English &amp; Tagalog</option>
+                <option value="tagalog">Tagalog</option>
+                <option value="english">English (Sahih)</option>
+                <option value="en_id">English &amp; Indonesian</option>
+                <option value="indonesian">Indonesian (Kemenag)</option>
+                <option value="off">Hidden</option>
+              </select>
+            </label>
+
+            <label className="flex items-center justify-center gap-2">
+              <span className={t.muted}>Reciter:</span>
+              <select
+                value={reciter}
+                onChange={(e) => handleReciterChange(e.target.value)}
+                className={`px-2.5 py-1.5 rounded-lg border text-xs max-w-[210px] ${t.surface}`}
+              >
+                {RECITERS.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-        )}
+        </div>
       </header>
 
       {/* Main Layout */}
@@ -625,7 +609,7 @@ export default function QuranApp() {
               : "hidden"
           } lg:block lg:static lg:w-80 lg:shrink-0 lg:p-0 lg:shadow-none ${t.page}`}
         >
-          <div className={`rounded-2xl border overflow-hidden flex flex-col h-full lg:h-[calc(100vh-8rem)] lg:sticky lg:top-22 ${t.surface}`}>
+          <div className={`rounded-2xl border overflow-hidden flex flex-col h-full lg:h-[calc(100vh-10rem)] lg:sticky lg:top-32 ${t.surface}`}>
             {/* Mobile drawer header */}
             <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-current/10 lg:hidden">
               <span className="font-semibold text-sm">Browse Qur&apos;an</span>
