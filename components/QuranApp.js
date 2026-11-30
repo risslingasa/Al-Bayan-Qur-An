@@ -39,8 +39,18 @@ const RECITERS = [
   { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary" },
   { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi" },
   { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)" },
-  { id: "salim-bahanan", name: "Salim Bahanan (21 Surahs)", custom: true },
-  { id: "muzammil-hasballah", name: "Muzammil Hasballah (43 Surahs)", custom: true },
+  {
+    id: "salim-bahanan",
+    name: "Salim Bahanan (21 Surahs)",
+    custom: true,
+    availableSurahs: new Set([2, 18, 19, 36, 50, 56, 59, 61, 62, 63, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77]),
+  },
+  {
+    id: "muzammil-hasballah",
+    name: "Muzammil Hasballah (43 Surahs)",
+    custom: true,
+    availableSurahs: new Set([1, 8, 18, 25, 36, 55, 67, 75, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 93, 94, 95, 96, 97, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]),
+  },
   { id: "hamid-malikzay", name: "Hamid Malikzay (Custom MP3)", custom: true },
 ];
 
@@ -389,7 +399,12 @@ export default function QuranApp() {
     loadStudyLists();
   };
 
+  const activeReciterObj = RECITERS.find((r) => r.id === reciter);
   const filteredSurahs = surahs.filter((s) => {
+    // If reciter has limited surahs, only show those
+    if (activeReciterObj?.availableSurahs && !activeReciterObj.availableSurahs.has(s.number)) {
+      return false;
+    }
     const q = surahFilter.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -656,9 +671,21 @@ export default function QuranApp() {
                     type="text"
                     value={surahFilter}
                     onChange={(e) => setSurahFilter(e.target.value)}
-                    placeholder="Filter 114 Surahs..."
+                    placeholder={
+                      activeReciterObj?.availableSurahs
+                        ? `Filter ${activeReciterObj.availableSurahs.size} available Surahs...`
+                        : "Filter 114 Surahs..."
+                    }
                     className={`w-full px-3 py-2 rounded-xl border text-sm outline-none ${t.surfaceAlt}`}
                   />
+                  {activeReciterObj?.availableSurahs && (
+                    <div className={`mt-1.5 mb-0.5 px-3 py-2 rounded-xl text-xs flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-700`}>
+                      <span className="text-base">🎙️</span>
+                      <span>
+                        <strong>{activeReciterObj.availableSurahs.size} Surahs</strong> available for this reciter
+                      </span>
+                    </div>
+                  )}
                   <div className="space-y-1 pt-1">
                     {filteredSurahs.map((s) => {
                       const active = currentSurah?.number === s.number;
