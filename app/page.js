@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -18,6 +18,7 @@ import {
   Clock,
   Globe,
   ChevronRight,
+  RefreshCw,
 } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -95,6 +96,101 @@ const FEATURED_SURAHS = [
   { number: 112, name: "Al-Ikhlas", arabic: "ٱلْإِخْلَاص", meaning: "The Sincerity", ayahs: 4 },
 ];
 
+const DAILY_QUOTES = [
+  {
+    text: "Recite the Quran, for on the Day of Resurrection it will come as an intercessor for its reciters.",
+    source: "Sahih Muslim 804",
+  },
+  {
+    text: "The best among you are those who learn the Quran and teach it.",
+    source: "Sahih al-Bukhari 5027",
+  },
+  {
+    text: "Verily, with hardship comes ease. Indeed, with hardship comes ease.",
+    source: "Surah Ash-Sharh (94:5–6)",
+  },
+  {
+    text: "And He found you lost and guided you.",
+    source: "Surah Ad-Duhaa (93:7)",
+  },
+  {
+    text: "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
+    source: "Surah Al-Baqarah (2:152)",
+  },
+  {
+    text: "Allah does not burden a soul beyond that it can bear.",
+    source: "Surah Al-Baqarah (2:286)",
+  },
+  {
+    text: "Unquestionably, by the remembrance of Allah hearts are assured.",
+    source: "Surah Ar-Ra'd (13:28)",
+  },
+  {
+    text: "And whoever relies upon Allah — then He is sufficient for him.",
+    source: "Surah At-Talaq (65:3)",
+  },
+  {
+    text: "This is the Book about which there is no doubt, a guidance for those conscious of Allah.",
+    source: "Surah Al-Baqarah (2:2)",
+  },
+  {
+    text: "Indeed, this Quran guides to that which is most suitable and gives good tidings to the believers.",
+    source: "Surah Al-Isra (17:9)",
+  },
+  {
+    text: "The one who is proficient in the recitation of the Quran will be with the honorable and obedient scribes.",
+    source: "Sahih al-Bukhari 4937 & Muslim 798",
+  },
+  {
+    text: "My mercy encompasses all things.",
+    source: "Surah Al-A'raf (7:156)",
+  },
+  {
+    text: "Call upon Me; I will respond to you.",
+    source: "Surah Ghafir (40:60)",
+  },
+  {
+    text: "If you are grateful, I will surely increase you in favor.",
+    source: "Surah Ibrahim (14:7)",
+  },
+  {
+    text: "And say: My Lord, increase me in knowledge.",
+    source: "Surah Ta-Ha (20:114)",
+  },
+  {
+    text: "Indeed, Allah is with the patient.",
+    source: "Surah Al-Baqarah (2:153)",
+  },
+  {
+    text: "Do not despair of the mercy of Allah. Indeed, Allah forgives all sins.",
+    source: "Surah Az-Zumar (39:53)",
+  },
+  {
+    text: "And We have certainly made the Quran easy for remembrance, so is there any who will remember?",
+    source: "Surah Al-Qamar (54:17)",
+  },
+  {
+    text: "Whoever reads a letter from the Book of Allah will receive a hasanah, and each hasanah is multiplied by ten.",
+    source: "Jami` at-Tirmidhi 2910",
+  },
+  {
+    text: "No fatigue, nor disease, nor sorrow, nor sadness befalls a Muslim, except that Allah expiates some of his sins for that.",
+    source: "Sahih al-Bukhari 5641",
+  },
+  {
+    text: "And He is with you wherever you are.",
+    source: "Surah Al-Hadid (57:4)",
+  },
+];
+
+function getDailyQuoteIndex(date = new Date()) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = date - start;
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
+  return dayOfYear % DAILY_QUOTES.length;
+}
+
 export default function LandingPage() {
   const heroRef = useRef(null);
   const statsRef = useRef(null);
@@ -104,6 +200,19 @@ export default function LandingPage() {
   const surahsRef = useRef(null);
   const ctaRef = useRef(null);
   const contactRef = useRef(null);
+
+  const [quoteIdx, setQuoteIdx] = useState(0);
+  const [todayLabel, setTodayLabel] = useState("");
+
+  useEffect(() => {
+    const now = new Date();
+    setQuoteIdx(getDailyQuoteIndex(now));
+    setTodayLabel(
+      now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    );
+  }, []);
+
+  const dailyQuote = DAILY_QUOTES[quoteIdx];
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -404,32 +513,47 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ========== HADITH QUOTE ========== */}
+      {/* ========== QUOTE OF THE DAY ========== */}
       <section
         ref={quoteRef}
         id="home"
         className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 text-center"
       >
-        <div className="relative">
-          <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-5xl sm:text-6xl text-[#C59B27]/30 font-serif select-none">
+        <div className="mb-6 flex items-center justify-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#0F5132] bg-white border border-[#E8E1D5] px-3.5 py-1.5 rounded-full shadow-2xs">
+            <Star className="w-3.5 h-3.5 text-[#C59B27] fill-[#C59B27]" />
+            Quote of the Day
+            {todayLabel && (
+              <span className="text-[#57534E] font-normal normal-case tracking-normal">
+                • {todayLabel}
+              </span>
+            )}
+          </span>
+        </div>
+
+        <div className="relative bg-white/70 border border-[#E8E1D5] rounded-3xl px-6 sm:px-12 py-10 sm:py-12 shadow-sm">
+          <div className="text-4xl sm:text-5xl text-[#C59B27]/40 font-serif select-none leading-none mb-2">
             &ldquo;
           </div>
           <blockquote
-            className="text-xl sm:text-3xl lg:text-4xl font-serif leading-snug text-[#1C1917] italic"
+            className="quote-line text-xl sm:text-3xl lg:text-4xl font-serif leading-snug text-[#1C1917] italic"
           >
-            <span className="quote-line inline sm:block">
-              &ldquo;Recite the Quran, for on the Day of{" "}
-            </span>
-            <span className="quote-line inline sm:block">
-              Resurrection it will come as an{" "}
-            </span>
-            <span className="quote-line inline sm:block">
-              intercessor for its reciters.&rdquo;
-            </span>
+            &ldquo;{dailyQuote.text}&rdquo;
           </blockquote>
-          <p className="quote-source mt-5 sm:mt-6 text-sm sm:text-base text-[#57534E] font-medium tracking-wide">
-            (Sahih Muslim)
+          <p className="quote-source mt-5 sm:mt-6 text-sm sm:text-base text-[#0F5132] font-semibold tracking-wide">
+            — {dailyQuote.source}
           </p>
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setQuoteIdx((prev) => (prev + 1) % DAILY_QUOTES.length)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-[#57534E] bg-[#FAF7F2] border border-[#E8E1D5] hover:border-[#0F5132] hover:text-[#0F5132] transition cursor-pointer"
+              title="View another quote"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Next Quote
+            </button>
+          </div>
         </div>
       </section>
 
@@ -679,6 +803,7 @@ export default function LandingPage() {
             <button
               type="button"
               data-cc="show-preferencesModal"
+              aria-haspopup="dialog"
               className="text-sm text-white/70 hover:text-white transition-colors cursor-pointer"
             >
               Cookie Settings
