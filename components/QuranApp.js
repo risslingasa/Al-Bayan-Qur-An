@@ -54,6 +54,9 @@ const RECITERS = [
   { id: "hamid-malikzay", name: "Hamid Malikzay (Custom MP3)", custom: true },
 ];
 
+const toArabicNumeral = (num) =>
+  String(num).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+
 const THEME_STYLES = {
   light: {
     page: "bg-stone-50 text-stone-900",
@@ -106,7 +109,8 @@ export default function QuranApp() {
   // Reader settings
   const [arabicSize, setArabicSize] = useState(32);
   const [translationLang, setTranslationLang] = useState("en_tl"); // en_tl | tagalog | english | en_id | indonesian | off
-  const [reciter, setReciter] = useState("Alafasy_128kbps");
+  const [reciter, setReciter] = useState("Ghamadi_40kbps");
+  const [readingMode, setReadingMode] = useState("both"); // both | arabic | translation
 
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
@@ -122,7 +126,9 @@ export default function QuranApp() {
   // Audio player state
   const audioRef = useRef(null);
   const pendingSeekRatioRef = useRef(null);
+  const wordOnlyPlaybackRef = useRef(false);
   const [playingAyahNumber, setPlayingAyahNumber] = useState(null);
+  const [activeSingleWord, setActiveSingleWord] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [loopAyah, setLoopAyah] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
@@ -252,13 +258,17 @@ export default function QuranApp() {
       const ayah = ayahs.find((a) => a.ayah_number === ayahNumber);
       if (!ayah || !audioRef.current) return;
 
-      if (playingAyahNumber === ayahNumber && isPlaying) {
+      if (playingAyahNumber === ayahNumber && isPlaying && !wordOnlyPlaybackRef.current) {
         audioRef.current.pause();
         setIsPlaying(false);
         return;
       }
 
-      if (playingAyahNumber !== ayahNumber) {
+      const wasWordOnly = wordOnlyPlaybackRef.current;
+      wordOnlyPlaybackRef.current = false;
+      setActiveSingleWord(null);
+
+      if (playingAyahNumber !== ayahNumber || wasWordOnly) {
         audioRef.current.src = ayah.audio_url;
         setPlayingAyahNumber(ayahNumber);
         setAudioProgress(0);
@@ -275,32 +285,27 @@ export default function QuranApp() {
   );
 
   const playFromWord = useCallback(
-    (ayahNumber, wordIndex, totalWords) => {
-      const ayah = ayahs.find((a) => a.ayah_number === ayahNumber);
+    (ayahNumber, wordIndex) => {
       const el = audioRef.current;
-      if (!ayah || !el) return;
+      if (!currentSurah || !el) return;
 
-      const ratio = totalWords > 0 ? Math.min(0.98, Math.max(0, wordIndex / totalWords)) : 0;
+      const s = String(currentSurah.number).padStart(3, "0");
+      const a = String(ayahNumber).padStart(3, "0");
+      const w = String(wordIndex + 1).padStart(3, "0");
+      const wordUrl = `https://audio.qurancdn.com/wbw/${s}_${a}_${w}.mp3`;
 
-      if (playingAyahNumber === ayahNumber && el.duration && !Number.isNaN(el.duration)) {
-        el.currentTime = ratio * el.duration;
-        setAudioProgress(ratio);
-        el.playbackRate = playbackRate;
-        el.play().catch(() => {});
-        setIsPlaying(true);
-        return;
-      }
-
-      pendingSeekRatioRef.current = ratio;
+      wordOnlyPlaybackRef.current = true;
+      pendingSeekRatioRef.current = null;
       setAudioError("");
-      el.src = ayah.audio_url;
+      setActiveSingleWord({ ayahNumber, wordIndex });
       setPlayingAyahNumber(ayahNumber);
-      setAudioProgress(ratio);
-      el.playbackRate = playbackRate;
+      setAudioProgress(0);
+      el.src = wordUrl;
+      el.playbackRate = 0.78;
       el.play().catch(() => {});
       setIsPlaying(true);
     },
-    [ayahs, playingAyahNumber, playbackRate]
+    [currentSurah]
   );
 
   const handleLoadedMetadata = () => {
@@ -321,6 +326,12 @@ export default function QuranApp() {
 
   const handleAudioEnded = () => {
     setAudioProgress(0);
+    if (wordOnlyPlaybackRef.current) {
+      wordOnlyPlaybackRef.current = false;
+      setActiveSingleWord(null);
+      setIsPlaying(false);
+      return;
+    }
     if (loopAyah && audioRef.current) {
       audioRef.current.currentTime = 0;
       audioRef.current.play().catch(() => {});
@@ -889,17 +900,195 @@ export default function QuranApp() {
                 </div>
               </div>
 
-              {/* Bismillah Banner (Surahs 2..114 except 9) */}
-              {currentSurah.number !== 1 && currentSurah.number !== 9 && (
-                <div className={`rounded-2xl border py-5 px-4 text-center ${t.surface}`}>
-                  <p className="font-arabic text-2xl sm:text-3xl">
-                    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
-                  </p>
-                </div>
-              )}
+              {/* Reading Mode Switcher (Verse by Verse | Arabic | Translation) */}
+              <div className={`rounded-2xl border p-1.5 flex items-center gap-1.5 ${t.surface}`}>
+                {[
+                  { id: "both", label: "Verse by Verse" },
+                  { id: "arabic", label: "Arabic" },
+                  { id: "translation", label: "Translation" },
+                ].map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setReadingMode(mode.id)}
+                    className={`flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer ${
+                      readingMode === mode.id
+                        ? `${t.accentBg} shadow-xs`
+                        : `${t.muted} hover:bg-current/5`
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
 
-              {/* Ayahs List */}
-              <div className="space-y-4">
+              {readingMode === "arabic" ? (
+                /* ========== ARABIC-ONLY MUSHAF VIEW ========== */
+                <div className={`rounded-2xl border px-5 sm:px-10 py-8 sm:py-10 ${t.surface}`}>
+                  {currentSurah.number !== 1 && currentSurah.number !== 9 && (
+                    <div className="text-center mb-8 pb-6 border-b border-current/10 space-y-2">
+                      <p className="font-arabic text-2xl sm:text-3xl">
+                        بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+                      </p>
+                      <p className={`text-sm ${t.muted}`}>
+                        In the Name of Allah—the Most Compassionate, Most Merciful
+                      </p>
+                    </div>
+                  )}
+
+                  <div
+                    dir="rtl"
+                    style={{ fontSize: `${arabicSize}px` }}
+                    className="font-arabic text-center leading-[2.5] max-w-3xl mx-auto select-text"
+                  >
+                    {ayahs.map((ayah) => {
+                      const isActive = playingAyahNumber === ayah.ayah_number;
+                      const isSingleWordInAyah =
+                        activeSingleWord?.ayahNumber === ayah.ayah_number;
+                      const showGuide = isActive && readGuide && !isSingleWordInAyah;
+                      const words = ayah.text_arabic.trim().split(/\s+/);
+                      const activeWordIdx = isSingleWordInAyah
+                        ? activeSingleWord.wordIndex
+                        : showGuide && isPlaying && words.length > 0
+                          ? Math.min(words.length - 1, Math.floor(audioProgress * words.length))
+                          : -1;
+
+                      return (
+                        <span
+                          key={ayah.id}
+                          ref={(el) => {
+                            ayahRefs.current[ayah.ayah_number] = el;
+                          }}
+                          onClick={() => playAyah(ayah.ayah_number)}
+                          title={`Play Ayah ${currentSurah.number}:${ayah.ayah_number}`}
+                          className={`inline rounded-xl px-1.5 py-0.5 cursor-pointer transition-colors ${
+                            isActive
+                              ? "bg-emerald-500/15 ring-1 ring-emerald-500/40"
+                              : "hover:bg-current/5"
+                          }`}
+                        >
+                          {words.map((word, idx) => (
+                            <span
+                              key={idx}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                playFromWord(ayah.ayah_number, idx);
+                              }}
+                              title="Click to pronounce this word slowly"
+                              className={`inline-block cursor-pointer transition-colors duration-150 rounded-md px-0.5 hover:bg-emerald-500/15 ${
+                                idx === activeWordIdx
+                                  ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 px-1"
+                                  : showGuide && idx < activeWordIdx
+                                    ? "opacity-65"
+                                    : ""
+                              }`}
+                            >
+                              {word}{" "}
+                            </span>
+                          ))}
+                          <span className="inline-block text-emerald-700 dark:text-emerald-400 text-[0.72em] mx-1 select-none font-normal">
+                            ﴿{toArabicNumeral(ayah.ayah_number)}﴾
+                          </span>{" "}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : readingMode === "translation" ? (
+                /* ========== TRANSLATION-ONLY READING VIEW ========== */
+                <div className={`rounded-2xl border px-5 sm:px-10 py-8 sm:py-10 ${t.surface}`}>
+                  {currentSurah.number !== 1 && currentSurah.number !== 9 && (
+                    <div className="text-center mb-8 pb-6 border-b border-current/10 space-y-2">
+                      <p className="font-arabic text-2xl sm:text-3xl">
+                        بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+                      </p>
+                      <p className={`text-sm ${t.muted}`}>
+                        In the Name of Allah—the Most Compassionate, Most Merciful
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="max-w-3xl mx-auto space-y-5">
+                    {ayahs.map((ayah) => {
+                      const isActive = playingAyahNumber === ayah.ayah_number;
+                      const showTagalog =
+                        (translationLang === "tagalog" || translationLang === "en_tl") &&
+                        ayah.text_tagalog;
+                      const showIndonesian =
+                        (translationLang === "indonesian" || translationLang === "en_id") &&
+                        ayah.text_indonesian;
+                      const showEnglish =
+                        translationLang === "english" ||
+                        translationLang === "en_tl" ||
+                        translationLang === "en_id" ||
+                        translationLang === "off";
+
+                      return (
+                        <div
+                          key={ayah.id}
+                          ref={(el) => {
+                            ayahRefs.current[ayah.ayah_number] = el;
+                          }}
+                          onClick={() => playAyah(ayah.ayah_number)}
+                          title={`Play Ayah ${currentSurah.number}:${ayah.ayah_number}`}
+                          className={`rounded-xl px-4 py-3 cursor-pointer transition ${
+                            isActive
+                              ? t.activeAyah
+                              : "hover:bg-current/5"
+                          }`}
+                        >
+                          {showTagalog && (
+                            <p className="text-base sm:text-lg leading-relaxed">
+                              <span className="font-semibold text-emerald-700 dark:text-emerald-400 mr-2">
+                                {ayah.ayah_number}.
+                              </span>
+                              {ayah.text_tagalog}
+                            </p>
+                          )}
+                          {showIndonesian && (
+                            <p className="text-base sm:text-lg leading-relaxed">
+                              {!showTagalog && (
+                                <span className="font-semibold text-emerald-700 dark:text-emerald-400 mr-2">
+                                  {ayah.ayah_number}.
+                                </span>
+                              )}
+                              {ayah.text_indonesian}
+                            </p>
+                          )}
+                          {showEnglish && (
+                            <p
+                              className={`${
+                                showTagalog || showIndonesian
+                                  ? `text-sm mt-1.5 ${t.muted}`
+                                  : "text-base sm:text-lg leading-relaxed"
+                              }`}
+                            >
+                              {!showTagalog && !showIndonesian && (
+                                <span className="font-semibold text-emerald-700 dark:text-emerald-400 mr-2">
+                                  {ayah.ayah_number}.
+                                </span>
+                              )}
+                              {ayah.text_english}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* Bismillah Banner (Surahs 2..114 except 9) */}
+                  {currentSurah.number !== 1 && currentSurah.number !== 9 && (
+                    <div className={`rounded-2xl border py-5 px-4 text-center ${t.surface}`}>
+                      <p className="font-arabic text-2xl sm:text-3xl">
+                        بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Ayahs List */}
+                  <div className="space-y-4">
                 {ayahs.map((ayah) => {
                   const isActive = playingAyahNumber === ayah.ayah_number;
                   const isLastRead =
@@ -987,12 +1176,15 @@ export default function QuranApp() {
                         </div>
                       </div>
 
-                      {/* Arabic Text (click any word to play from there) */}
+                      {/* Arabic Text (click any word to pronounce it slowly) */}
                       {(() => {
-                        const showGuide = isActive && readGuide;
+                        const isSingleWordInAyah =
+                          activeSingleWord?.ayahNumber === ayah.ayah_number;
+                        const showGuide = isActive && readGuide && !isSingleWordInAyah;
                         const words = ayah.text_arabic.trim().split(/\s+/);
-                        const activeWordIdx =
-                          showGuide && isPlaying && words.length > 0
+                        const activeWordIdx = isSingleWordInAyah
+                          ? activeSingleWord.wordIndex
+                          : showGuide && isPlaying && words.length > 0
                             ? Math.min(words.length - 1, Math.floor(audioProgress * words.length))
                             : -1;
 
@@ -1005,8 +1197,8 @@ export default function QuranApp() {
                             {words.map((word, idx) => (
                               <span
                                 key={idx}
-                                onClick={() => playFromWord(ayah.ayah_number, idx, words.length)}
-                                title="Click to play from this word"
+                                onClick={() => playFromWord(ayah.ayah_number, idx)}
+                                title="Click to pronounce this word slowly"
                                 className={`inline-block cursor-pointer transition-colors duration-150 mx-[2px] rounded-md px-0.5 hover:bg-emerald-500/15 ${
                                   idx === activeWordIdx
                                     ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 px-1"
@@ -1094,7 +1286,9 @@ export default function QuranApp() {
                     </article>
                   );
                 })}
-              </div>
+                  </div>
+                </>
+              )}
             </>
           )}
         </main>

@@ -11,7 +11,7 @@ export async function GET(request, { params }) {
     }
 
     const { searchParams } = new URL(request.url);
-    const reciter = searchParams.get("reciter") || "Alafasy_128kbps";
+    const reciter = searchParams.get("reciter") || "Ghamadi_40kbps";
 
     const { surahMap, ayahsBySurah } = getQuranData();
     const baseSurah = surahMap.get(surahNumber);
