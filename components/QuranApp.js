@@ -635,7 +635,7 @@ export default function QuranApp() {
               : "hidden"
           } lg:block lg:static lg:w-80 lg:shrink-0 lg:p-0 lg:shadow-none ${t.page}`}
         >
-          <div className={`rounded-2xl border overflow-hidden flex flex-col h-full lg:h-[calc(100vh-10rem)] lg:sticky lg:top-32 ${t.surface}`}>
+          <div className={`rounded-2xl border overflow-hidden flex flex-col h-full lg:h-auto ${t.surface}`}>
             {/* Mobile drawer header */}
             <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-current/10 lg:hidden">
               <span className="font-semibold text-sm">Browse Qur&apos;an</span>
@@ -675,7 +675,7 @@ export default function QuranApp() {
             </div>
 
             {/* Tab Content */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+            <div className="flex-1 overflow-y-auto lg:overflow-visible p-3 space-y-2">
               {sidebarTab === "surahs" && (
                 <>
                   <input
@@ -925,7 +925,7 @@ export default function QuranApp() {
               {readingMode === "arabic" ? (
                 /* ========== ARABIC-ONLY MUSHAF VIEW ========== */
                 <div className={`rounded-2xl border px-5 sm:px-10 py-8 sm:py-10 ${t.surface}`}>
-                  {currentSurah.number !== 1 && currentSurah.number !== 9 && (
+                  {currentSurah.number !== 9 && (
                     <div className="text-center mb-8 pb-6 border-b border-current/10 space-y-2">
                       <p className="font-arabic text-2xl sm:text-3xl">
                         بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
@@ -997,7 +997,7 @@ export default function QuranApp() {
               ) : readingMode === "translation" ? (
                 /* ========== TRANSLATION-ONLY READING VIEW ========== */
                 <div className={`rounded-2xl border px-5 sm:px-10 py-8 sm:py-10 ${t.surface}`}>
-                  {currentSurah.number !== 1 && currentSurah.number !== 9 && (
+                  {currentSurah.number !== 9 && (
                     <div className="text-center mb-8 pb-6 border-b border-current/10 space-y-2">
                       <p className="font-arabic text-2xl sm:text-3xl">
                         بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
