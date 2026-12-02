@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { supabase } from "@/lib/supabase";
 import {
   BookOpen,
   Bookmark,
@@ -135,6 +136,18 @@ export default function QuranApp() {
   const [readGuide, setReadGuide] = useState(true);
   const [audioProgress, setAudioProgress] = useState(0);
   const [audioError, setAudioError] = useState("");
+  const [authUser, setAuthUser] = useState(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }) => {
+      if (data?.user) setAuthUser(data.user);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthUser(session?.user || null);
+    });
+    return () => listener?.subscription?.unsubscribe();
+  }, []);
 
   const ayahRefs = useRef({});
   const t = THEME_STYLES[theme];
@@ -528,6 +541,48 @@ export default function QuranApp() {
                 <Moon className="w-3.5 h-3.5" />
               </button>
             </div>
+
+            {authUser ? (
+              <div className="flex items-center gap-1.5">
+                <div
+                  className={`flex items-center gap-2 px-2 py-1 rounded-full border ${t.surfaceAlt}`}
+                  title={authUser.email}
+                >
+                  {authUser.user_metadata?.avatar_url ? (
+                    <img
+                      src={authUser.user_metadata.avatar_url}
+                      alt="Profile"
+                      className="w-5 h-5 rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-[10px] font-bold flex items-center justify-center uppercase">
+                      {(authUser.user_metadata?.full_name || authUser.email || "U")[0]}
+                    </span>
+                  )}
+                  <span className="hidden sm:inline max-w-[120px] truncate text-xs font-medium">
+                    {authUser.user_metadata?.full_name || authUser.email?.split("@")[0]}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await supabase?.auth.signOut();
+                    setAuthUser(null);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium hover:opacity-80 cursor-pointer ${t.surfaceAlt}`}
+                >
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/signin"
+                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium hover:opacity-80 ${t.surfaceAlt}`}
+              >
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
 
