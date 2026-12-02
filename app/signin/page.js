@@ -18,12 +18,22 @@ export default function SignInPage() {
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getUser().then(({ data }) => {
-      if (data?.user) {
-        router.replace("/read");
-      }
-    });
+    const resetLoading = () => setLoading(false);
+    window.addEventListener("pageshow", resetLoading);
+    window.addEventListener("focus", resetLoading);
+
+    if (supabase) {
+      supabase.auth.getUser().then(({ data }) => {
+        if (data?.user) {
+          router.replace("/read");
+        }
+      });
+    }
+
+    return () => {
+      window.removeEventListener("pageshow", resetLoading);
+      window.removeEventListener("focus", resetLoading);
+    };
   }, [router]);
 
   const handleEmailAuth = async (e) => {
